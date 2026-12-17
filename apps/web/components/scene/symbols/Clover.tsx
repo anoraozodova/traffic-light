@@ -36,7 +36,7 @@ export function Clover({ anim }: { anim: MutableRefObject<LampAnim> }) {
   // Неосвещаемый материал: свет самой лампы не должен «засвечивать» тёмный клевер.
   const fillMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#0d5a2a", side: THREE.DoubleSide }), []);
   const dark = useMemo(() => new THREE.Color("#0a2213"), []);
-  const lit = useMemo(() => new THREE.Color("#0c4f26"), []);
+  const lit = useMemo(() => new THREE.Color("#11602f"), []);
   useFrame(() => {
     fillMat.color.copy(dark).lerp(lit, Math.min(1, anim.current.intensity + anim.current.flash));
   });
@@ -47,9 +47,9 @@ export function Clover({ anim }: { anim: MutableRefObject<LampAnim> }) {
         <mesh key={i} geometry={g} position-z={-0.01} material={fillMat} />
       ))}
       {LEAVES.map((pts, i) => (
-        <NeonTube key={i} points={pts} closed radius={0.022} color={neon} anim={anim} glow={0.9} />
+        <NeonTube key={i} points={pts} closed radius={0.03} color={neon} anim={anim} glow={1.8} />
       ))}
-      <NeonTube points={STEM} radius={0.03} color={neon} anim={anim} glow={0.9} />
+      <NeonTube points={STEM} radius={0.036} color={neon} anim={anim} glow={1.8} />
     </group>
   );
 }

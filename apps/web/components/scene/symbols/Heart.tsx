@@ -18,5 +18,5 @@ export function heartPoints(scale: number, steps = 64): [number, number][] {
 const POINTS = heartPoints(0.027);
 
 export function Heart({ anim }: { anim: MutableRefObject<LampAnim> }) {
-  return <NeonTube points={POINTS} closed radius={0.042} color="#ffd6dc" anim={anim} />;
+  return <NeonTube points={POINTS} closed radius={0.05} color="#ffd6dc" anim={anim} />;
 }

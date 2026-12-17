@@ -22,9 +22,9 @@ export function Smile({ anim }: { anim: MutableRefObject<LampAnim> }) {
   const color = "#fff2a8";
   return (
     <group>
-      <NeonTube points={MOUTH} radius={0.036} color={color} anim={anim} />
-      <NeonTube points={EYE_L} radius={0.05} color={color} anim={anim} />
-      <NeonTube points={EYE_R} radius={0.05} color={color} anim={anim} />
+      <NeonTube points={MOUTH} radius={0.046} color={color} anim={anim} />
+      <NeonTube points={EYE_L} radius={0.06} color={color} anim={anim} />
+      <NeonTube points={EYE_R} radius={0.06} color={color} anim={anim} />
     </group>
   );
 }

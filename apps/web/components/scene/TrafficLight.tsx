@@ -57,8 +57,8 @@ function ArrowSign() {
         <meshStandardMaterial color="#ff8a1f" emissive="#ff7a10" emissiveIntensity={0.9} />
       </mesh>
       <group position-z={0.17}>
-        <NeonTube points={[[-0.15, 0], [0, 0], [0.14, 0]]} radius={0.022} color="#fff0d0" anim={anim} glow={1.6} />
-        <NeonTube points={[[0.03, 0.12], [0.1, 0.05], [0.16, 0], [0.1, -0.05], [0.03, -0.12]]} radius={0.022} color="#fff0d0" anim={anim} glow={1.6} />
+        <NeonTube points={[[-0.15, 0], [0, 0], [0.14, 0]]} radius={0.022} color="#fff0d0" anim={anim} glow={1.6} backing={false} />
+        <NeonTube points={[[0.03, 0.12], [0.1, 0.05], [0.16, 0], [0.1, -0.05], [0.03, -0.12]]} radius={0.022} color="#fff0d0" anim={anim} glow={1.6} backing={false} />
       </group>
     </group>
   );

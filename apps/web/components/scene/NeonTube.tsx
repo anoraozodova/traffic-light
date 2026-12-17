@@ -13,20 +13,33 @@ interface Props {
   z?: number;
   /** Сколько ярче «горящая» трубка (значения > 1 подхватывает Bloom). */
   glow?: number;
+  /** Тёмный профиль под трубкой — контур выпирает над линзой. */
+  backing?: boolean;
 }
+
+const backingMat = new THREE.MeshStandardMaterial({ color: "#15161a", metalness: 0.5, roughness: 0.35 });
 
 const OFF = new THREE.Color("#3a3d46");
 
 /** Неоновая трубка по кривой: TubeGeometry + неосвещаемый материал без tone mapping. */
-export function NeonTube({ points, closed = false, radius = 0.028, color, anim, z = 0, glow = 5 }: Props) {
+export function NeonTube({ points, closed = false, radius = 0.028, color, anim, z = 0, glow = 5, backing = true }: Props) {
   const geometry = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(
       points.map(([x, y]) => new THREE.Vector3(x, y, z)),
       closed,
       "centripetal",
     );
-    return new THREE.TubeGeometry(curve, Math.max(24, points.length * 3), radius, 10, closed);
+    return new THREE.TubeGeometry(curve, Math.max(32, points.length * 3), radius, 16, closed);
   }, [points, closed, radius, z]);
+  const backGeometry = useMemo(() => {
+    if (!backing) return null;
+    const curve = new THREE.CatmullRomCurve3(
+      points.map(([x, y]) => new THREE.Vector3(x, y, z - radius * 0.9)),
+      closed,
+      "centripetal",
+    );
+    return new THREE.TubeGeometry(curve, Math.max(32, points.length * 3), radius * 1.75, 12, closed);
+  }, [points, closed, radius, z, backing]);
 
   const base = useMemo(() => new THREE.Color(color), [color]);
   const mat = useRef<THREE.MeshBasicMaterial>(null);
@@ -44,8 +57,11 @@ export function NeonTube({ points, closed = false, radius = 0.028, color, anim, 
   });
 
   return (
-    <mesh geometry={geometry}>
-      <meshBasicMaterial ref={mat} toneMapped={false} />
-    </mesh>
+    <group>
+      {backGeometry && <mesh geometry={backGeometry} material={backingMat} />}
+      <mesh geometry={geometry} position-z={radius * 0.6}>
+        <meshBasicMaterial ref={mat} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }

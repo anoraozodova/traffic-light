@@ -87,43 +87,68 @@ const mix = (a: string, b: string, k: number) => {
 const lensCache = new Map<string, THREE.CanvasTexture>();
 
 /**
- * Свечение линзы: горячий светлый центр → насыщенный цвет → тёмный край.
- * Для радуги — 6 полос, затемнённых к краю.
+ * Линза из множества светодиодов: приглушённый фон с глубокой тенью к краю
+ * и сетка ярких точек поверх. Для радуги — 6 полос.
  */
-export function lensTexture(color: string, rainbowBands = false): THREE.CanvasTexture {
-  const key = rainbowBands ? "rainbow" : color;
+export function lensTexture(color: string, rainbowBands = false, matte = false): THREE.CanvasTexture {
+  const key = `${rainbowBands ? "rainbow" : color}|${matte ? "m" : "g"}`;
   const hit = lensCache.get(key);
   if (hit) return hit;
-  const S = 256;
+  const S = 512;
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d")!;
+
+  // 1) основа: цвет без засветки, тёмнее к краю
   if (rainbowBands) {
     const lg = g.createLinearGradient(0, 0, 0, S);
     RAINBOW.forEach((col, i) => {
-      lg.addColorStop(i / 6 + 0.025, col);
-      lg.addColorStop((i + 1) / 6 - 0.025, col);
+      lg.addColorStop(i / 6 + 0.02, mix(col, "#000000", 0.35));
+      lg.addColorStop((i + 1) / 6 - 0.02, mix(col, "#000000", 0.35));
     });
     g.fillStyle = lg;
-    g.fillRect(0, 0, S, S);
-    const v = g.createRadialGradient(S * 0.46, S * 0.44, 0, S / 2, S / 2, S / 2);
-    v.addColorStop(0, "rgba(255,255,255,0.4)");
-    v.addColorStop(0.45, "rgba(255,255,255,0.08)");
-    v.addColorStop(0.8, "rgba(0,0,0,0)");
-    v.addColorStop(1, "rgba(30,0,50,0.5)");
-    g.fillStyle = v;
-    g.fillRect(0, 0, S, S);
   } else {
-    const r = g.createRadialGradient(S * 0.46, S * 0.44, 0, S / 2, S / 2, S / 2);
-    r.addColorStop(0, mix(color, "#ffffff", 0.55));
-    r.addColorStop(0.35, mix(color, "#ffffff", 0.15));
-    r.addColorStop(0.75, color);
-    r.addColorStop(1, mix(color, "#000000", 0.45));
+    const r = g.createRadialGradient(S * 0.47, S * 0.45, 0, S / 2, S / 2, S / 2);
+    r.addColorStop(0, mix(color, "#000000", 0.42));
+    r.addColorStop(0.55, mix(color, "#000000", 0.55));
+    r.addColorStop(1, mix(color, "#000000", 0.8));
     g.fillStyle = r;
-    g.fillRect(0, 0, S, S);
   }
+  g.fillRect(0, 0, S, S);
+
+  // 2) светодиоды: шахматная сетка точек, к краю тускнеют
+  const step = S / 26;
+  const dotR = step * 0.36;
+  for (let row = 0; row * step * 0.87 < S + step; row++) {
+    const y = row * step * 0.87;
+    const off = row % 2 ? step / 2 : 0;
+    for (let x = off; x < S + step; x += step) {
+      const d = Math.hypot(x - S / 2, y - S / 2) / (S / 2);
+      if (d > 1.02) continue;
+      const fall = Math.max(0, 1 - d * d * 0.75);
+      const base = rainbowBands ? RAINBOW[Math.min(5, Math.floor((y / S) * 6))]! : color;
+      const dot = g.createRadialGradient(x, y, 0, x, y, dotR);
+      dot.addColorStop(0, mix(base, "#ffffff", 0.3 * fall + 0.08));
+      dot.addColorStop(0.55, mix(base, "#000000", 0.15));
+      dot.addColorStop(1, "rgba(0,0,0,0)");
+      g.globalAlpha = (matte ? 0.45 : 0.95) * (0.35 + 0.65 * fall);
+      g.fillStyle = dot;
+      g.fillRect(x - dotR, y - dotR, dotR * 2, dotR * 2);
+    }
+  }
+  g.globalAlpha = 1;
+
+  // 3) внутренняя тень у края (линза утоплена в козырёк)
+  const v = g.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(0.75, "rgba(0,0,0,0.25)");
+  v.addColorStop(1, "rgba(0,0,0,0.85)");
+  g.fillStyle = v;
+  g.fillRect(0, 0, S, S);
+
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   lensCache.set(key, t);
   return t;
 }

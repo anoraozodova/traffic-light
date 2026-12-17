@@ -103,7 +103,7 @@ export function Lamp(props: LampProps) {
   const dome = useMemo(() => makeDome(LENS_R, 0.13), []);
   const noise = useMemo(() => makeNoise(Math.random() * 100), []);
   const lens = useMemo(() => new THREE.Color(lensColor), [lensColor]);
-  const lensMap = useMemo(() => lensTexture(lensColor, rainbow), [lensColor, rainbow]);
+  const lensMap = useMemo(() => lensTexture(rainbow ? "#4f4a78" : lensColor, false, matte), [lensColor, rainbow, matte]);
 
   // Таймеры анимации (без ререндеров)
   const s = useRef({ bootStart: -1, bootEnd: -1, dropUntil: 0, joltStart: -10, hoverZ: 0, outline: 0 });
@@ -173,8 +173,8 @@ export function Lamp(props: LampProps) {
     a.flash = damp(a.flash, 0, 0.25, dt);
 
     const k = a.intensity + a.flash * 0.8;
-    if (glowMat.current) glowMat.current.emissiveIntensity = 0.025 + k * (matte ? 1.05 : 1.3);
-    if (light.current) light.current.intensity = k * 7;
+    if (glowMat.current) glowMat.current.emissiveIntensity = 0.1 + k * (matte ? 0.9 : 0.95);
+    if (light.current) light.current.intensity = k * 5;
     if (innerLight.current) innerLight.current.intensity = k * 2.2;
 
     // Красный контур корпуса в DOWN
@@ -231,12 +231,12 @@ export function Lamp(props: LampProps) {
           <circleGeometry args={[LENS_R, 64]} />
           <meshStandardMaterial
             ref={glowMat}
-            color={rainbow ? "#2a2530" : lens.clone().multiplyScalar(0.14)}
+            color="#000000"
             toneMapped={false}
             emissive="#ffffff"
             emissiveMap={lensMap}
             emissiveIntensity={1}
-            roughness={0.55}
+            roughness={1}
           />
         </mesh>
         {/* неоновый символ */}
@@ -257,9 +257,9 @@ export function Lamp(props: LampProps) {
             depthWrite={false}
           />
         </mesh>
-        <pointLight ref={light} position={[0, 0, FRONT + 1.1]} color={rainbow ? "#ffd2f0" : lensColor} distance={4.5} decay={2} intensity={7} />
+        <pointLight ref={light} position={[0, 0, FRONT + 1.7]} color={rainbow ? "#ffd2f0" : lensColor} distance={4.5} decay={2} intensity={7} />
         {/* подсветка изнутри козырька — цветной отсвет на его стенках */}
-        <pointLight ref={innerLight} position={[0, 0, FRONT + 0.25]} color={rainbow ? "#c9b6ff" : lensColor} distance={1.3} decay={2} intensity={2} />
+        <pointLight ref={innerLight} position={[0, 0, FRONT + 0.55]} color={rainbow ? "#c9b6ff" : lensColor} distance={1.3} decay={2} intensity={2} />
       </group>
       {hovered && props.card && (
         <Html position={[0, HOUSING.h / 2 + 0.25, 0.6]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
