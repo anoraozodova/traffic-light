@@ -1,0 +1,26 @@
+:root {
+  --bg-top: #f6f6fa;
+  --bg: #e9eaf2;
+  --ink: #15161b;
+  --ink-2: #5b5f6e;
+  --line: rgba(21, 22, 27, 0.12);
+  --panel: rgba(255, 255, 255, 0.72);
+  --up: #1f9d55;
+  --degraded: #d98a00;
+  --down: #e0283a;
+  --focus: #4b57ff;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: linear-gradient(180deg, var(--bg-top), var(--bg));
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
