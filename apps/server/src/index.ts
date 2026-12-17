@@ -7,6 +7,7 @@ import { Chaos } from "./chaos/chaos";
 import { registerRoutes } from "./http/routes";
 import { publish } from "./events";
 import { log } from "./log";
+import { Monitor } from "./monitor/prober";
 
 const services = createServices();
 for (const s of serviceList(services)) await s.start();
@@ -15,13 +16,15 @@ services.queue.onCall = (ev) => publish("request", ev);
 startTraffic(services);
 
 const chaos = new Chaos(services);
+const monitor = new Monitor(services);
+monitor.start();
 
 const app = Fastify({ logger: false, trustProxy: true });
 await app.register(cors, { origin: config.webOrigin });
 registerRoutes(app, {
   chaos,
   snapshot: () => ({
-    services: serviceList(services).map((s) => ({ id: s.id, mode: s.mode, listening: s.listening })),
+    services: serviceList(services).map((s) => ({ id: s.id, mode: s.mode, listening: s.listening, ...monitor.view(s.id) })),
     broken: chaos.broken(),
   }),
   incidents: async () => ({ incidents: [], mttdMs: null, mttrMs: null }),
