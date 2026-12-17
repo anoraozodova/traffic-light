@@ -103,7 +103,7 @@ export function Lamp(props: LampProps) {
   const dome = useMemo(() => makeDome(LENS_R, 0.13), []);
   const noise = useMemo(() => makeNoise(Math.random() * 100), []);
   const lens = useMemo(() => new THREE.Color(lensColor), [lensColor]);
-  const lensMap = useMemo(() => lensTexture(rainbow ? "#4f4a78" : lensColor, false, matte), [lensColor, rainbow, matte]);
+  const lensMap = useMemo(() => lensTexture(lensColor, rainbow, matte), [lensColor, rainbow, matte]);
 
   // Таймеры анимации (без ререндеров)
   const s = useRef({ bootStart: -1, bootEnd: -1, dropUntil: 0, joltStart: -10, hoverZ: 0, outline: 0 });
@@ -173,7 +173,7 @@ export function Lamp(props: LampProps) {
     a.flash = damp(a.flash, 0, 0.25, dt);
 
     const k = a.intensity + a.flash * 0.8;
-    if (glowMat.current) glowMat.current.emissiveIntensity = 0.1 + k * (matte ? 0.9 : 0.95);
+    if (glowMat.current) glowMat.current.emissiveIntensity = 0.1 + k * (rainbow ? 1.2 : matte ? 0.9 : 0.95);
     if (light.current) light.current.intensity = k * 5;
     if (innerLight.current) innerLight.current.intensity = k * 2.2;
 

@@ -103,8 +103,8 @@ export function lensTexture(color: string, rainbowBands = false, matte = false):
   if (rainbowBands) {
     const lg = g.createLinearGradient(0, 0, 0, S);
     RAINBOW.forEach((col, i) => {
-      lg.addColorStop(i / 6 + 0.02, mix(col, "#000000", 0.35));
-      lg.addColorStop((i + 1) / 6 - 0.02, mix(col, "#000000", 0.35));
+      lg.addColorStop(i / 6 + 0.03, mix(col, "#000000", 0.12));
+      lg.addColorStop((i + 1) / 6 - 0.03, mix(col, "#000000", 0.12));
     });
     g.fillStyle = lg;
   } else {
