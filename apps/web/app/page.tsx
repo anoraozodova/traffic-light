@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { SERVICE_IDS, type ServiceId } from "@status-light/shared";
 import type { LampVisual } from "@/components/scene/anim";
 import { SceneLoader } from "@/components/scene/SceneLoader";
@@ -10,6 +10,7 @@ import { IncidentFeed } from "@/components/ui/IncidentFeed";
 import { PosterText } from "@/components/ui/PosterText";
 import { ServiceCard } from "@/components/ui/ServiceCard";
 import { Toasts } from "@/components/ui/Toasts";
+import { UnderTheHood } from "@/components/ui/UnderTheHood";
 import { useIsMobile, useReducedMotion } from "@/lib/hooks";
 import { useApp } from "@/lib/store";
 import { useRealtime } from "@/lib/useRealtime";
@@ -23,6 +24,7 @@ export default function Page() {
   const mobile = useIsMobile();
   const [selected, setSelected] = useState<ServiceId | null>(null);
   const [hood, setHood] = useState(false);
+  const closeHood = useCallback(() => setHood(false), []);
 
   const visuals = useMemo(() => {
     const out = {} as Record<ServiceId, LampVisual>;
@@ -56,6 +58,7 @@ export default function Page() {
       <Header hood={hood} onHood={() => setHood((v) => !v)} />
       <IncidentFeed />
       <ChaosPanel selected={selected} onSelect={setSelected} />
+      <UnderTheHood open={hood} onClose={closeHood} />
       <Toasts />
       <ConnectionOverlay />
     </main>

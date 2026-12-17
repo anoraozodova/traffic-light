@@ -24,6 +24,7 @@ const FIT_MOBILE = { w: 5.4, h: 12.2 };
 function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMotion: boolean; mobile: boolean }) {
   const { camera, size, pointer } = useThree();
   const shift = useRef(0);
+  const dist = useRef(0);
   const look = useRef({ x: 0, y: 0 });
   const target = new THREE.Vector3();
 
@@ -33,11 +34,14 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const usableAspect = hood && !mobile ? aspect * 0.55 : aspect;
     const fit = mobile ? FIT_MOBILE : FIT;
-    const dist = Math.max(fit.h / 2 / tan, fit.w / 2 / (tan * usableAspect));
-    const halfW = dist * tan * aspect;
+    const zoomOut = hood && !mobile ? 1.22 : 1;
+    const targetDist = Math.max(fit.h / 2 / tan, fit.w / 2 / (tan * usableAspect)) * zoomOut;
+    dist.current = dist.current ? damp(dist.current, targetDist, 0.35, dt) : targetDist;
+    const d = dist.current;
+    const halfW = d * tan * aspect;
 
     // В «Под капотом» светофор уезжает в левую часть кадра.
-    shift.current = damp(shift.current, hood && !mobile ? halfW * 0.45 : 0, 0.35, dt);
+    shift.current = damp(shift.current, hood && !mobile ? halfW * 0.47 : 0, 0.35, dt);
 
     const t = state.clock.elapsedTime;
     const parallax = !mobile && !reducedMotion;
@@ -49,9 +53,9 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
     // Центр чуть ниже светофора: он поднимается над нижней панелью хаоса.
     target.set(shift.current, mobile ? -0.45 : -0.75, 0);
     camera.position.set(
-      target.x + Math.sin(yaw) * dist,
-      target.y + Math.sin(pitch) * dist,
-      Math.cos(yaw) * Math.cos(pitch) * dist,
+      target.x + Math.sin(yaw) * d,
+      target.y + Math.sin(pitch) * d,
+      Math.cos(yaw) * Math.cos(pitch) * d,
     );
     camera.lookAt(target);
   });
