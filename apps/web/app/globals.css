@@ -14,6 +14,8 @@
   --boot: #3d55d6;
   --focus: #3d55d6;
   --radius: 3px;
+  /* Заголовок постера: Tkachenko Sketch 4F, если шрифт подключён; иначе похожий рукописный Amatic SC. */
+  --font-sketch: "Tkachenko Sketch 4F", "Amatic SC", sans-serif;
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-text: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -22,7 +24,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: radial-gradient(120% 90% at 50% 30%, var(--bg-top), var(--bg));
+  background: #dfe3e8;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 14px;

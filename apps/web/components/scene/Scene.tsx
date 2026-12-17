@@ -1,12 +1,11 @@
 "use client";
 import { Environment, Lightformer } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Bloom, EffectComposer, ToneMapping } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { damp } from "./anim";
-import { backgroundTexture } from "./textures";
 import { TrafficLight, type TrafficLightProps } from "./TrafficLight";
 
 export interface SceneProps extends TrafficLightProps {
@@ -62,14 +61,6 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
   return null;
 }
 
-function Background() {
-  const { scene } = useThree();
-  useEffect(() => {
-    scene.background = backgroundTexture();
-  }, [scene]);
-  return null;
-}
-
 export default function Scene(props: SceneProps) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -84,10 +75,11 @@ export default function Scene(props: SceneProps) {
       dpr={props.mobile ? [1, 1.5] : [1, 2]}
       frameloop={hidden ? "never" : "always"}
       camera={{ fov: FOV, position: [0, 0, 14], near: 0.1, far: 100 }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      // Прозрачный холст: за светофором видно огромное слово постера
+      gl={{ antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       aria-hidden
     >
-      <Background />
       <CameraRig hood={props.hood} reducedMotion={props.reducedMotion} mobile={props.mobile} />
       <ambientLight intensity={0.35} />
       <directionalLight
@@ -116,7 +108,6 @@ export default function Scene(props: SceneProps) {
 
       <EffectComposer multisampling={props.mobile ? 0 : 4}>
         <Bloom mipmapBlur luminanceThreshold={0.9} intensity={1.2} resolutionScale={props.mobile ? 0.5 : 1} />
-        <Vignette offset={0.35} darkness={0.28} />
         <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       </EffectComposer>
     </Canvas>

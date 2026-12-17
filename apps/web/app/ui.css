@@ -1,6 +1,18 @@
 /* ---------- каркас ---------- */
-.app { position: fixed; inset: 0; overflow: hidden; }
-.scene { position: absolute; inset: 0; }
+.app {
+  position: fixed; inset: 0; overflow: hidden;
+  /* Атмосфера постера: плотный туманный верх, светлое свечение за светофором, светлый низ */
+  background:
+    radial-gradient(42% 46% at 50% 52%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(90% 60% at 50% 0%, #aab2bf, rgba(170, 178, 191, 0) 75%),
+    linear-gradient(180deg, #bcc3cd 0%, #dfe3e8 45%, #eceef1 100%);
+}
+.app::after {
+  /* лёгкое зерно, как у напечатанного постера */
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0.22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+.scene { position: absolute; inset: 0; z-index: 1; }
 .app.is-offline .scene { filter: saturate(0.6); }
 
 .dot { display: inline-block; width: 7px; height: 7px; background: currentColor; }
@@ -39,12 +51,13 @@
 .btn--heal:hover:not(:disabled) { background: #12703c; border-color: #12703c; }
 
 /* ---------- шапка ---------- */
-.brand { position: absolute; top: 26px; left: 32px; max-width: 290px; z-index: 5; pointer-events: none; }
-.brand h1 {
-  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 0.92;
-  letter-spacing: 0.01em; text-transform: uppercase;
+.brand {
+  position: absolute; top: 30px; left: 32px; z-index: 5; pointer-events: none;
+  display: flex; gap: 12px; align-items: baseline;
+  font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
 }
-.brand p { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line-strong); font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.brand h1 { margin: 0; font: inherit; font-weight: 500; }
+.brand span[aria-hidden] { color: var(--ink-2); }
 
 .topbar { position: absolute; top: 26px; right: 32px; display: flex; gap: 10px; align-items: center; z-index: 6; }
 .online {
@@ -57,26 +70,33 @@
 @keyframes pulse { 50% { opacity: 0.35; } }
 
 /* ---------- постерная типографика ---------- */
-.poster { position: absolute; inset: 0; pointer-events: none; z-index: 1; color: var(--ink); }
-.poster__pair {
-  position: absolute; top: 32px; font-family: var(--font-display); font-weight: 600; font-size: 14px; line-height: 1.15;
-  letter-spacing: 0.06em; text-transform: uppercase;
+.poster { color: var(--ink); }
+.poster > * { position: absolute; z-index: 3; pointer-events: none; }
+/* Огромное слово ЗА светофором: ниже холста сцены */
+.poster__headline {
+  z-index: 0; left: 0; right: 0; top: 46px; text-align: center; white-space: nowrap;
+  font-family: var(--font-sketch); font-weight: 700; line-height: 0.82;
+  font-size: min(31vw, 40vh); letter-spacing: 0.07em; padding-left: 0.07em; text-transform: uppercase;
+  color: #fbfcfd; text-shadow: 0 2px 30px rgba(60, 70, 90, 0.18);
 }
-.poster__pair--l { left: calc(50% - 250px); }
-.poster__pair--r { left: calc(50% + 220px); }
-.poster__small {
-  position: absolute; top: 31%; left: 32px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; line-height: 1.45;
-  color: var(--ink-2);
+.poster__star { color: var(--ink); }
+.poster__star--a { top: 52px; left: calc(50% - min(44vw, 57vh)); }
+.poster__star--b { top: calc(46px + min(25vw, 32vh)); right: 40px; }
+.poster__caption {
+  margin: 0; top: calc(60px + min(25vw, 32vh)); left: 32px;
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.45; letter-spacing: 0.02em;
 }
-.poster__big {
-  position: absolute; font-family: var(--font-display); font-weight: 700; font-size: clamp(38px, 4.8vw, 72px);
-  line-height: 0.9; letter-spacing: -0.005em; text-transform: uppercase;
+.poster__desc {
+  margin: 0; left: 32px; bottom: 170px; max-width: 250px;
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
+  padding-top: 10px; border-top: 1px solid var(--line-strong);
 }
-.poster__big--l { left: 32px; top: 46%; }
-.poster__big--r { right: 32px; bottom: 168px; text-align: right; }
-.poster__tag {
-  position: absolute; left: 32px; top: 70%; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; line-height: 1.5; color: var(--ink-2);
+.poster__foot {
+  margin: 0; right: 32px; bottom: 170px; text-align: right;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
 }
+.poster__foot span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 
 /* ---------- карточка при наведении ---------- */
 .hover-card {
@@ -147,7 +167,7 @@
 
 /* ---------- инциденты ---------- */
 .feed {
-  position: absolute; top: 80px; right: 24px; max-height: calc(100% - 80px - 290px); width: 320px; z-index: 5;
+  position: absolute; top: calc(70px + min(25vw, 32vh)); right: 24px; max-height: calc(100% - 70px - min(25vw, 32vh) - 160px); width: 300px; z-index: 5;
   display: flex; flex-direction: column;
 }
 .feed__toggle { display: none; }
@@ -214,19 +234,19 @@
 .waking__text { margin: 0; font-size: 13.5px; color: var(--ink-2); max-width: 340px; }
 
 /* ---------- «Под капотом»: прячем то, что под панелью ---------- */
-.app.is-hood .feed, .app.is-hood .poster__big--r, .app.is-hood .poster__pair--r { display: none; }
+.app.is-hood .feed, .app.is-hood .poster__foot, .app.is-hood .poster__star--b { display: none; }
 
 /* ---------- узкие экраны ---------- */
 @media (max-width: 1180px) {
-  .poster__big--r, .poster__pair { display: none; }
+  .poster__desc { display: none; }
 }
 @media (max-width: 760px) {
   .feed { max-height: none; }
-  .brand { top: 16px; left: 16px; max-width: 46%; }
-  .brand h1 { font-size: 22px; }
-  .brand p { font-size: 11.5px; }
+  .brand { top: 20px; left: 16px; gap: 8px; font-size: 10px; }
+  .brand span { display: none; }
   .topbar { top: 16px; right: 16px; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .poster { display: none; }
+  .poster > *:not(.poster__headline) { display: none; }
+  .poster__headline { top: 64px; font-size: 29vw; }
   .chaos { bottom: 10px; left: 0; right: 0; }
   .chaos__cards {
     display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 12px;
@@ -293,8 +313,8 @@
 .app.is-hood .chaos-card:nth-child(n+3) { border-top: 1px solid var(--line); }
 .app.is-hood .chaos-card__hint { display: none; }
 .app.is-hood .chaos-card { padding-bottom: 10px; }
-.app.is-hood .poster__pair { display: none; }
-.app.is-hood .poster__big--l, .app.is-hood .poster__small, .app.is-hood .poster__tag { display: none; }
+.app.is-hood .poster__headline { right: 45%; font-size: min(15vw, 30vh); }
+.app.is-hood .poster__star--a, .app.is-hood .poster__desc, .app.is-hood .poster__caption { display: none; }
 .app.is-hood .topbar { right: calc(45% + 24px); }
 @media (max-width: 1100px) { .hood { min-width: 0; width: 55%; } .app.is-hood .topbar { right: calc(55% + 24px); } .app.is-hood .chaos { right: calc(55% + 24px); } }
 @media (max-width: 760px) {

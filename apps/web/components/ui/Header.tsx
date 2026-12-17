@@ -7,12 +7,11 @@ export function Header({ hood, onHood }: { hood: boolean; onHood: () => void }) 
   return (
     <>
       <header className="brand">
-        <h1>
-          Status
-          <br />
-          Light
-        </h1>
-        <p>Каждая лампа — живой сервис. Сломай любой и посмотри, как система справится.</p>
+        <h1>Status Light</h1>
+        <span aria-hidden>|</span>
+        <span>4 сервиса</span>
+        <span aria-hidden>|</span>
+        <span>SRE-демо</span>
       </header>
       <div className="topbar">
         <span className={`online ${conn === "open" ? "" : "is-off"}`}>

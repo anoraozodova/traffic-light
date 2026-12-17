@@ -1,37 +1,31 @@
-/** Декоративная типографика в духе постера — наш собственный текст. */
+import { Sparkle } from "./Sparkle";
+
+/**
+ * Постерная типографика: огромное слово позади светофора (холст 3D-сцены прозрачный
+ * и лежит поверх него), мелкие подписи и звёздочки-блики.
+ */
 export function PosterText() {
   return (
-    <div className="poster" aria-hidden>
-      <div className="poster__pair poster__pair--l">
-        Один столб —
-        <br />
-        четыре сервиса
+    <div className="poster">
+      <div className="poster__headline" aria-hidden>
+        Светофор
       </div>
-      <div className="poster__pair poster__pair--r">
-        UP &amp;
+      <Sparkle className="poster__star poster__star--a" size={34} />
+      <Sparkle className="poster__star poster__star--b" size={22} />
+      <p className="poster__caption">
+        Свет не гаснет —
         <br />
-        DOWN
-      </div>
-      <div className="poster__small">
-        СИСТЕМА ЗАМЕЧАЕТ
-        <br />
-        СБОЙ И ЧИНИТ
-        <br />
-        СЕБЯ САМА
-      </div>
-      <div className="poster__big poster__big--l">
-        Ломай
-        <br />
-        смело
-      </div>
-      <div className="poster__big poster__big--r">
-        Починится
-      </div>
-      <div className="poster__tag">
-        API · БАЗА · ОЧЕРЕДЬ · КЭШ
-        <br />
-        ОДИН ПРОЦЕСС, ЧЕТЫРЕ ПОРТА
-      </div>
+        даже когда всё падает
+      </p>
+      <p className="poster__desc">
+        Каждая лампа — живой сервис. Сломай любой и посмотри, как система заметит сбой и починит себя сама.
+      </p>
+      <p className="poster__foot" aria-hidden>
+        API · база · очередь · кэш
+        <span>
+          <Sparkle size={10} /> найди свой сбой
+        </span>
+      </p>
     </div>
   );
 }
