@@ -8,6 +8,8 @@ import { registerRoutes } from "./http/routes";
 import { publish } from "./events";
 import { log } from "./log";
 import { Monitor } from "./monitor/prober";
+import { CircuitBreaker, DEFAULT_BREAKER } from "./resilience/circuitBreaker";
+import { Healer } from "./resilience/healer";
 
 const services = createServices();
 for (const s of serviceList(services)) await s.start();
@@ -19,6 +21,15 @@ const chaos = new Chaos(services);
 const monitor = new Monitor(services);
 monitor.start();
 
+const breaker = new CircuitBreaker(DEFAULT_BREAKER, Date.now, (state) => {
+  log(state === "closed" ? "info" : "warn", `breaker api→db: ${state}`);
+  publish("breaker", { state });
+});
+services.api.gate = breaker;
+
+const healer = new Healer(services, monitor, chaos);
+healer.start();
+
 const app = Fastify({ logger: false, trustProxy: true });
 await app.register(cors, { origin: config.webOrigin });
 registerRoutes(app, {
@@ -26,6 +37,7 @@ registerRoutes(app, {
   snapshot: () => ({
     services: serviceList(services).map((s) => ({ id: s.id, mode: s.mode, listening: s.listening, ...monitor.view(s.id) })),
     broken: chaos.broken(),
+    breaker: breaker.state,
   }),
   incidents: async () => ({ incidents: [], mttdMs: null, mttrMs: null }),
 });
