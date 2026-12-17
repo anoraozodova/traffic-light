@@ -1,0 +1,21 @@
+# Render Blueprint: бэкенд Status Light — один бесплатный web service.
+# Все 4 «ломаемых» сервиса живут внутри этого процесса на внутренних портах 7101–7104.
+services:
+  - type: web
+    name: status-light
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start -w apps/server
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Адрес фронта на Vercel, например https://status-light.vercel.app (можно несколько через запятую)
+      - key: WEB_ORIGIN
+        sync: false
+      # Строка подключения MongoDB Atlas; если не задать — инциденты хранятся в памяти
+      - key: MONGODB_URI
+        sync: false

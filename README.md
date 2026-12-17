@@ -105,3 +105,47 @@ MONGODB_URI=mongodb://localhost:27017/status-light npm run dev
 - При `prefers-reduced-motion` камера не покачивается, лампы не мерцают (DEGRADED — просто тусклая лампа), пакеты на схеме не бегают.
 - Без WebGL показывается 2D-версия: четыре лампы в тех же цветах.
 - Всё управление доступно с клавиатуры, тосты озвучиваются через `aria-live`.
+
+## Деплой
+
+Бэкенд — на Render (один бесплатный web service), фронт — на Vercel, база — MongoDB Atlas (бесплатный тариф). Делай по порядку.
+
+### 1. MongoDB Atlas (по желанию)
+
+1. Создай бесплатный кластер M0 на [cloud.mongodb.com](https://cloud.mongodb.com).
+2. **Database Access** → добавь пользователя с паролем.
+3. **Network Access** → разреши `0.0.0.0/0` (у Render на бесплатном тарифе нет фиксированных IP).
+4. **Connect → Drivers** → скопируй строку и добавь имя базы: `mongodb+srv://user:pass@cluster.xxxxx.mongodb.net/status-light`.
+
+Без Atlas всё тоже работает: инциденты будут храниться в памяти и пропадут при перезапуске.
+
+### 2. Бэкенд на Render
+
+1. [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → выбери этот репозиторий. Render прочитает `render.yaml`.
+2. Заполни переменные:
+   - `WEB_ORIGIN` — адрес фронта, например `https://status-light.vercel.app`. Пока его нет, поставь временное значение и поменяй после шага 3.
+   - `MONGODB_URI` — строка из Atlas, или оставь пустой.
+3. После деплоя проверь: `https://<имя>.onrender.com/healthz` → `{"ok":true,...}`.
+
+### 3. Фронт на Vercel
+
+1. [vercel.com/new](https://vercel.com/new) → импортируй репозиторий.
+2. **Root Directory** → `apps/web`. Фреймворк определится как Next.js, установка и сборка берутся из `apps/web/vercel.json`.
+3. **Environment Variables**:
+   - `NEXT_PUBLIC_API_URL` = `https://<имя>.onrender.com`
+   - `NEXT_PUBLIC_WS_URL` = `wss://<имя>.onrender.com/ws`
+4. Deploy. Скопируй адрес и пропиши его в `WEB_ORIGIN` на Render (иначе CORS и WebSocket вернут отказ).
+
+### Переменные окружения
+
+| Переменная | Где | Пример |
+|---|---|---|
+| `PORT` | server | `8080` (Render задаёт сам) |
+| `WEB_ORIGIN` | server | `https://status-light.vercel.app` |
+| `MONGODB_URI` | server | строка из Atlas; если пусто — память |
+| `NEXT_PUBLIC_API_URL` | web | `https://status-light.onrender.com` |
+| `NEXT_PUBLIC_WS_URL` | web | `wss://status-light.onrender.com/ws` |
+
+### Бесплатный тариф Render
+
+Сервис засыпает после 15 минут без запросов, первое пробуждение занимает 30–50 секунд. Пока он просыпается, сайт показывает «Будим сервер…» с анимацией светофора.
