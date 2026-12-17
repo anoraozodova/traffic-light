@@ -20,7 +20,7 @@ export function ServiceCard({ id, state }: { id: ServiceId; state: ServiceState 
   return (
     <div className="hover-card">
       <div className="hover-card__head">
-        <span aria-hidden>{NAMES[id].icon}</span>
+        <span className="led" style={{ ["--c" as string]: NAMES[id].color }} aria-hidden />
         <strong>{NAMES[id].name}</strong>
         <span className={`chip ${statusClass(state)}`}>{statusLabel(state)}</span>
       </div>

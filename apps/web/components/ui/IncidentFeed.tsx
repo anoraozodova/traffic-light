@@ -10,7 +10,7 @@ function IncidentCard({ inc }: { inc: Incident }) {
   return (
     <li className={`incident ${open ? "is-open" : ""}`}>
       <div className="incident__head">
-        <span aria-hidden>{NAMES[inc.service].icon}</span>
+        <span className="led" style={{ ["--c" as string]: NAMES[inc.service].color }} aria-hidden />
         <strong>{NAMES[inc.service].name}</strong>
         <span className={`chip st-${inc.worstStatus.toLowerCase()}`}>{inc.worstStatus}</span>
         <span className="incident__state">{open ? "идёт" : `за ${fmtMs(dur)}`}</span>
@@ -57,7 +57,7 @@ export function IncidentFeed() {
           </div>
         </div>
         {incidents.length === 0 ? (
-          <p className="feed__empty">Пока тихо. Сломай что-нибудь — здесь появится инцидент с таймлайном.</p>
+          <p className="feed__empty">Инцидентов нет. Сломайте любой сервис — здесь появится запись с таймлайном.</p>
         ) : (
           <ul className="feed__list">
             {incidents.slice(0, 20).map((i) => (

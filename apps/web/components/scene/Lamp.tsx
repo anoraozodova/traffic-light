@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type React
 import * as THREE from "three";
 import type { ServiceId } from "@status-light/shared";
 import { damp, makeNoise, type LampAnim, type LampVisual } from "./anim";
+import { lensTexture } from "./textures";
 
 export const HOUSING = { w: 1.8, h: 1.8, d: 1.0, r: 0.24 };
 const FRONT = HOUSING.d / 2;
@@ -16,7 +17,7 @@ function makeHood(r: number, R: number, depthTop: number, depthBottom: number, s
   const pos: number[] = [];
   const col: number[] = [];
   const outer = [1, 1, 1];
-  const inner = [0.35, 0.36, 0.4];
+  const inner = [0.22, 0.23, 0.26];
   const depth = (a: number) => depthBottom + ((depthTop - depthBottom) * (1 + Math.sin(a))) / 2;
   const quad = (a: number[], b: number[], c: number[], d: number[], shade: number[]) => {
     pos.push(...a, ...b, ...c, ...a, ...c, ...d);
@@ -54,7 +55,8 @@ export interface LampProps {
   position: [number, number, number];
   rotationY: number;
   lensColor: string;
-  lensMap?: THREE.Texture;
+  /** Радужная линза (кэш). */
+  rainbow?: boolean;
   /** Матовое стекло (клевер). */
   matte?: boolean;
   visual: LampVisual;
@@ -68,21 +70,40 @@ export interface LampProps {
   symbol: (anim: MutableRefObject<LampAnim>) => ReactNode;
 }
 
-const housingMat = new THREE.MeshStandardMaterial({ color: "#2b2f38", metalness: 0.6, roughness: 0.4 });
+// Корпус: тёмная порошковая краска с лёгким лаком — сатиновый блеск, как у настоящего светофора.
+const housingMat = new THREE.MeshPhysicalMaterial({
+  color: "#262a32",
+  metalness: 0.35,
+  roughness: 0.48,
+  clearcoat: 0.55,
+  clearcoatRoughness: 0.28,
+});
+const hoodMat = new THREE.MeshPhysicalMaterial({
+  color: "#272b33",
+  vertexColors: true,
+  metalness: 0.4,
+  roughness: 0.32,
+  clearcoat: 0.8,
+  clearcoatRoughness: 0.18,
+  side: THREE.DoubleSide,
+});
+const boltMat = new THREE.MeshStandardMaterial({ color: "#9aa2ae", metalness: 0.95, roughness: 0.22 });
 
 export function Lamp(props: LampProps) {
-  const { position, rotationY, lensColor, lensMap, matte, visual, reducedMotion, jolt, selected } = props;
+  const { position, rotationY, lensColor, rainbow, matte, visual, reducedMotion, jolt, selected } = props;
   const group = useRef<THREE.Group>(null);
   const glowMat = useRef<THREE.MeshStandardMaterial>(null);
   const light = useRef<THREE.PointLight>(null);
+  const innerLight = useRef<THREE.PointLight>(null);
   const outlineMat = useRef<THREE.MeshBasicMaterial>(null);
   const anim = useRef<LampAnim>({ intensity: visual.status === "UP" ? 1 : 0, progress: 1, flash: 0 });
   const [hovered, setHovered] = useState(false);
 
-  const hood = useMemo(() => makeHood(LENS_R, LENS_R + 0.13, 0.8, 0.28), []);
+  const hood = useMemo(() => makeHood(LENS_R, LENS_R + 0.12, 1.0, 0.34), []);
   const dome = useMemo(() => makeDome(LENS_R, 0.13), []);
   const noise = useMemo(() => makeNoise(Math.random() * 100), []);
   const lens = useMemo(() => new THREE.Color(lensColor), [lensColor]);
+  const lensMap = useMemo(() => lensTexture(lensColor, rainbow), [lensColor, rainbow]);
 
   // Таймеры анимации (без ререндеров)
   const s = useRef({ bootStart: -1, bootEnd: -1, dropUntil: 0, joltStart: -10, hoverZ: 0, outline: 0 });
@@ -152,8 +173,9 @@ export function Lamp(props: LampProps) {
     a.flash = damp(a.flash, 0, 0.25, dt);
 
     const k = a.intensity + a.flash * 0.8;
-    if (glowMat.current) glowMat.current.emissiveIntensity = 0.03 + k * (lensMap ? 0.95 : 0.85);
-    if (light.current) light.current.intensity = k * 5;
+    if (glowMat.current) glowMat.current.emissiveIntensity = 0.025 + k * (matte ? 1.05 : 1.3);
+    if (light.current) light.current.intensity = k * 7;
+    if (innerLight.current) innerLight.current.intensity = k * 2.2;
 
     // Красный контур корпуса в DOWN
     const outlineTarget = visual.status === "DOWN" && !visual.booting ? 1 : 0;
@@ -198,27 +220,23 @@ export function Lamp(props: LampProps) {
           [-1, 1],
           [1, 1],
         ].map(([x, y], i) => (
-          <mesh key={i} position={[x! * 0.76, y! * 0.76, FRONT + 0.005]} rotation-x={Math.PI / 2}>
-            <cylinderGeometry args={[0.045, 0.045, 0.05, 12]} />
-            <meshStandardMaterial color="#8d95a3" metalness={0.9} roughness={0.25} />
+          <mesh key={i} position={[x! * 0.74, y! * 0.74, FRONT + 0.008]} rotation-x={Math.PI / 2} material={boltMat}>
+            <cylinderGeometry args={[0.04, 0.046, 0.04, 6]} />
           </mesh>
         ))}
         {/* козырёк */}
-        <mesh geometry={hood} position-z={FRONT - 0.02} castShadow receiveShadow>
-          <meshStandardMaterial color="#2b2f38" vertexColors metalness={0.6} roughness={0.42} side={THREE.DoubleSide} />
-        </mesh>
+        <mesh geometry={hood} material={hoodMat} position-z={FRONT - 0.02} castShadow receiveShadow />
         {/* светящееся «дно» линзы */}
         <mesh position-z={FRONT + 0.01}>
           <circleGeometry args={[LENS_R, 64]} />
           <meshStandardMaterial
             ref={glowMat}
-            color={lensMap ? "#ffffff" : lens.clone().multiplyScalar(0.18)}
+            color={rainbow ? "#2a2530" : lens.clone().multiplyScalar(0.14)}
             toneMapped={false}
-            map={lensMap ?? null}
-            emissive={lensMap ? "#ffffff" : lensColor}
-            emissiveMap={lensMap ?? null}
+            emissive="#ffffff"
+            emissiveMap={lensMap}
             emissiveIntensity={1}
-            roughness={0.6}
+            roughness={0.55}
           />
         </mesh>
         {/* неоновый символ */}
@@ -227,20 +245,21 @@ export function Lamp(props: LampProps) {
         {/* стекло */}
         <mesh geometry={dome} position-z={FRONT + 0.012}>
           <meshPhysicalMaterial
-            color={lensMap ? "#ffffff" : lensColor}
-            transmission={matte ? 0.25 : 0.6}
-            roughness={matte ? 0.55 : 0.15}
+            color={rainbow ? "#ffffff" : lensColor}
+            roughness={matte ? 0.5 : 0.06}
             clearcoat={1}
-            clearcoatRoughness={0.08}
-            thickness={0.15}
-            ior={1.45}
-            envMapIntensity={0.6}
+            clearcoatRoughness={matte ? 0.4 : 0.03}
+            ior={1.5}
+            envMapIntensity={1.1}
             metalness={0}
             transparent
-            opacity={matte ? 0.3 : 0.25}
+            opacity={matte ? 0.28 : 0.16}
+            depthWrite={false}
           />
         </mesh>
-        <pointLight ref={light} position={[0, 0, FRONT + 0.9]} color={lensColor} distance={4} decay={2} intensity={5} />
+        <pointLight ref={light} position={[0, 0, FRONT + 1.1]} color={rainbow ? "#ffd2f0" : lensColor} distance={4.5} decay={2} intensity={7} />
+        {/* подсветка изнутри козырька — цветной отсвет на его стенках */}
+        <pointLight ref={innerLight} position={[0, 0, FRONT + 0.25]} color={rainbow ? "#c9b6ff" : lensColor} distance={1.3} decay={2} intensity={2} />
       </group>
       {hovered && props.card && (
         <Html position={[0, HOUSING.h / 2 + 0.25, 0.6]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>

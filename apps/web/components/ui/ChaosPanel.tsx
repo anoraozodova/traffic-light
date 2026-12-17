@@ -12,7 +12,7 @@ interface Props {
   onSelect: (id: ServiceId | null) => void;
 }
 
-/** Нижняя панель хаоса: 4 карточки с кнопками «Замедлить», «Сбоить», «Уронить». */
+/** Нижняя приборная панель: 4 колонки с кнопками «Замедлить», «Сбоить», «Уронить». */
 export function ChaosPanel({ selected, onSelect }: Props) {
   const snap = useApp((s) => s.snapshot);
   const conn = useApp((s) => s.conn);
@@ -37,7 +37,7 @@ export function ChaosPanel({ selected, onSelect }: Props) {
       const left = ends ? Math.max(0, Math.ceil((ends - now) / 1000)) : null;
       return left ? `Уже сломан — сам починится через ${left} с` : "Уже сломан — ждём восстановления";
     }
-    if (broken.length >= maxBroken) return "Сначала дай системе восстановиться";
+    if (broken.length >= maxBroken) return "Лимит: не больше двух сбоев одновременно";
     if (cooldown > 0) return `Следующая попытка через ${Math.ceil(cooldown / 1000)} с`;
     return null;
   };
@@ -62,16 +62,20 @@ export function ChaosPanel({ selected, onSelect }: Props) {
               onClick={() => onSelect(id)}
             >
               <div className="chaos-card__head">
-                <span className="chaos-card__icon" aria-hidden>
-                  {NAMES[id].icon}
+                <span className="chaos-card__idx">{String(SERVICE_IDS.indexOf(id) + 1).padStart(2, "0")}</span>
+                <span className="chaos-card__name">{NAMES[id].name}</span>
+                <span className={`chaos-card__status ${statusClass(svc)}`}>
+                  <span className="led led--status" aria-hidden />
+                  {statusLabel(svc)}
                 </span>
-                <div>
-                  <div className="chaos-card__name">{NAMES[id].name}</div>
-                  <div className={`chaos-card__status ${statusClass(svc)}`}>
-                    <span className="dot" aria-hidden />
-                    {statusLabel(svc)}
-                  </div>
-                </div>
+              </div>
+              <div className="chaos-card__metrics">
+                <span>
+                  p95 <b>{svc?.metrics.p95 != null ? `${svc.metrics.p95} мс` : "—"}</b>
+                </span>
+                <span>
+                  ok <b>{svc ? `${Math.round(svc.metrics.successRate * 100)}%` : "—"}</b>
+                </span>
               </div>
               <div className="chaos-card__buttons" role="group" aria-label={`Сломать: ${NAMES[id].name}`}>
                 {CHAOS_MODES.map((mode) => (

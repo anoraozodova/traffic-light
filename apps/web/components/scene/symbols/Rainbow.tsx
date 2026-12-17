@@ -27,7 +27,7 @@ export function Rainbow({ anim }: { anim: MutableRefObject<LampAnim> }) {
   return (
     <group>
       {BARS.map((b, i) => (
-        <NeonTube key={i} points={b.pts} radius={0.024} color={b.color} anim={anim} glow={2.4} />
+        <NeonTube key={i} points={b.pts} radius={0.012} color={b.color} anim={anim} glow={0.7} />
       ))}
     </group>
   );

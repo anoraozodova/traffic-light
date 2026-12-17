@@ -56,7 +56,7 @@ export class Monitor {
     const results = await Promise.all(SERVICE_IDS.map((id) => this.probe(id)));
     log(
       results.every((r) => r.ok) ? "info" : "warn",
-      "monitor: " + results.map((r) => `${r.service} ${r.ok ? `${r.latencyMs}ms ✓` : `✗ ${r.error}`}`).join(" · "),
+      "monitor: " + results.map((r) => `${r.service} ${r.ok ? `${r.latencyMs}ms ok` : `FAIL ${r.error}`}`).join(" · "),
     );
   }
 

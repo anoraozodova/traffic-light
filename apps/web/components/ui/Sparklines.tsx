@@ -21,7 +21,8 @@ export function Sparklines({ snap }: { snap: StateSnapshot | null }) {
         return (
           <div key={id} className="spark">
             <div className="spark__name">
-              <span aria-hidden>{NAMES[id].icon}</span> {NAMES[id].name}
+              <span className="led" style={{ ["--c" as string]: NAMES[id].color }} aria-hidden />
+              {NAMES[id].name}
             </div>
             <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
               <line x1="0" x2={W} y1={y(400)} y2={y(400)} stroke="#d98a00" strokeDasharray="2 3" strokeWidth="1" opacity="0.6" />

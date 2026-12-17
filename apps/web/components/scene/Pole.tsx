@@ -1,11 +1,22 @@
 "use client";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { stripeTexture } from "./textures";
+import { brushedTexture, stripeTexture } from "./textures";
 
 export const POLE_R = 0.45;
-const steel = new THREE.MeshStandardMaterial({ color: "#4b5566", metalness: 0.8, roughness: 0.35 });
-const collar = new THREE.MeshStandardMaterial({ color: "#a3abb8", metalness: 0.9, roughness: 0.25 });
+export const STRIPES_TOP = 2.98;
+export const STRIPES_BOTTOM = -2.92;
+let steelMat: THREE.MeshStandardMaterial | null = null;
+/** Шлифованная сталь с голубоватым отливом; риски — в карте шероховатости. */
+function steel() {
+  if (steelMat) return steelMat;
+  const r = brushedTexture().clone();
+  r.needsUpdate = true;
+  r.repeat.set(3, 6);
+  steelMat = new THREE.MeshStandardMaterial({ color: "#5d6778", metalness: 0.88, roughness: 0.42, roughnessMap: r, envMapIntensity: 1.2 });
+  return steelMat;
+}
+const collar = new THREE.MeshStandardMaterial({ color: "#aab2be", metalness: 0.95, roughness: 0.2 });
 
 /** Полоса жёлто-чёрной «зебры» на столбе. */
 function Stripes({ from, to }: { from: number; to: number }) {
@@ -15,7 +26,8 @@ function Stripes({ from, to }: { from: number; to: number }) {
     t.needsUpdate = true;
     const circumference = 2 * Math.PI * POLE_R;
     t.repeat.set(3, h / (circumference / 3));
-    return new THREE.MeshStandardMaterial({ map: t, metalness: 0.25, roughness: 0.45 });
+    // Глянцевая краска с лаком
+    return new THREE.MeshPhysicalMaterial({ map: t, metalness: 0, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12 });
   }, [h]);
   return (
     <mesh position-y={from + h / 2} material={mat} receiveShadow>
@@ -35,14 +47,14 @@ function Collar({ y }: { y: number }) {
 export function Pole() {
   return (
     <group>
-      <mesh material={steel} receiveShadow castShadow>
+      <mesh material={steel()} receiveShadow castShadow>
         <cylinderGeometry args={[POLE_R, POLE_R, 24, 64]} />
       </mesh>
-      <Stripes from={3.45} to={12} />
-      <Collar y={3.45} />
-      <Collar y={4.6} />
-      <Stripes from={-12} to={-3.35} />
-      <Collar y={-3.35} />
+      <Stripes from={STRIPES_TOP} to={12} />
+      <Collar y={STRIPES_TOP} />
+      <Collar y={STRIPES_TOP + 1.15} />
+      <Stripes from={-12} to={STRIPES_BOTTOM} />
+      <Collar y={STRIPES_BOTTOM} />
     </group>
   );
 }

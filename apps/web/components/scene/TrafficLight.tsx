@@ -1,7 +1,6 @@
 "use client";
 import { RoundedBox } from "@react-three/drei";
 import { useRef, type ReactNode } from "react";
-import * as THREE from "three";
 import type { ServiceId } from "@status-light/shared";
 import type { LampAnim, LampVisual } from "./anim";
 import { Lamp, HOUSING } from "./Lamp";
@@ -11,14 +10,14 @@ import { Clover } from "./symbols/Clover";
 import { Heart } from "./symbols/Heart";
 import { Rainbow } from "./symbols/Rainbow";
 import { Smile } from "./symbols/Smile";
-import { rainbowTexture } from "./textures";
+import { Stickers } from "./Stickers";
 
 /** Расположение: шахматный порядок — справа, слева, справа, слева. */
 export const LAYOUT: Record<ServiceId, { x: number; y: number; side: 1 | -1 }> = {
-  api: { x: 1.15, y: 2.3, side: 1 },
-  db: { x: -1.15, y: 0.55, side: -1 },
-  queue: { x: 1.15, y: -0.5, side: 1 },
-  cache: { x: -1.15, y: -2.15, side: -1 },
+  api: { x: 1.15, y: 1.9, side: 1 },
+  db: { x: -1.15, y: 0.34, side: -1 },
+  queue: { x: 1.15, y: -0.38, side: 1 },
+  cache: { x: -1.15, y: -1.94, side: -1 },
 };
 
 const LENS: Record<ServiceId, { color: string; matte?: boolean }> = {
@@ -49,9 +48,9 @@ export interface TrafficLightProps {
 function ArrowSign() {
   const anim = useRef<LampAnim>({ intensity: 1, progress: 1, flash: 0 });
   return (
-    <group position={[-0.82, 1.82, 0.36]} rotation-y={0.2}>
+    <group position={[-0.8, 1.56, 0.34]} rotation-y={-0.25}>
       <RoundedBox args={[0.62, 0.62, 0.3]} radius={0.06} smoothness={3} castShadow>
-        <meshStandardMaterial color="#e0640a" metalness={0.3} roughness={0.45} />
+        <meshPhysicalMaterial color="#d85a08" metalness={0.2} roughness={0.4} clearcoat={0.8} clearcoatRoughness={0.2} />
       </RoundedBox>
       <mesh position-z={0.151}>
         <planeGeometry args={[0.5, 0.5]} />
@@ -66,11 +65,11 @@ function ArrowSign() {
 }
 
 export function TrafficLight(p: TrafficLightProps) {
-  const rainbow = rainbowTexture();
   return (
     <group>
       <Pole />
       <ArrowSign />
+      <Stickers />
       {(Object.keys(LAYOUT) as ServiceId[]).map((id) => {
         const l = LAYOUT[id];
         const reach = Math.abs(l.x) - HOUSING.w / 2 - POLE_R + 0.5;
@@ -81,9 +80,9 @@ export function TrafficLight(p: TrafficLightProps) {
             <Lamp
               id={id}
               position={[l.x, l.y, 0.42]}
-              rotationY={-l.side * 0.26}
+              rotationY={l.side * 0.34}
               lensColor={LENS[id].color}
-              lensMap={id === "cache" ? (rainbow as THREE.Texture) : undefined}
+              rainbow={id === "cache"}
               matte={LENS[id].matte}
               visual={p.visuals[id]}
               jolt={p.jolts[id]}

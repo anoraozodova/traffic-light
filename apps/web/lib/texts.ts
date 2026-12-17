@@ -1,10 +1,10 @@
 import type { ChaosMode, IncidentCause, ServiceId, Status } from "@status-light/shared";
 
-export const NAMES: Record<ServiceId, { name: string; acc: string; restored: string; icon: string; color: string }> = {
-  api: { name: "API", acc: "API", restored: "API восстановлен", icon: "❤️", color: "#ff2a3d" },
-  db: { name: "База данных", acc: "базу", restored: "База восстановлена", icon: "🙂", color: "#ffb21a" },
-  queue: { name: "Очередь", acc: "очередь", restored: "Очередь восстановлена", icon: "☘️", color: "#1f8f47" },
-  cache: { name: "Кэш", acc: "кэш", restored: "Кэш восстановлен", icon: "🌈", color: "#8a5cff" },
+export const NAMES: Record<ServiceId, { name: string; acc: string; restored: string; color: string }> = {
+  api: { name: "API", acc: "API", restored: "API восстановлен", color: "#ff2a3d" },
+  db: { name: "База данных", acc: "базу", restored: "База восстановлена", color: "#ffb21a" },
+  queue: { name: "Очередь", acc: "очередь", restored: "Очередь восстановлена", color: "#1f8f47" },
+  cache: { name: "Кэш", acc: "кэш", restored: "Кэш восстановлен", color: "#8a5cff" },
 };
 
 export const STATUS_TEXT: Record<Status, string> = { UP: "работает", DEGRADED: "тормозит", DOWN: "упал" };

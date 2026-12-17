@@ -201,7 +201,7 @@ export class DemoEngine {
     const rs = await Promise.all(SERVICE_IDS.map((id) => this.probe(id)));
     this.log(
       rs.every((r) => r.ok) ? "info" : "warn",
-      "monitor: " + rs.map((r) => `${r.id} ${r.ok ? `${r.latencyMs}ms ✓` : "✗ ECONNREFUSED"}`).join(" · "),
+      "monitor: " + rs.map((r) => `${r.id} ${r.ok ? `${r.latencyMs}ms ok` : "FAIL ECONNREFUSED"}`).join(" · "),
     );
   }
 
