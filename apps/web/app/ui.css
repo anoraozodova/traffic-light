@@ -245,3 +245,10 @@
   .hood__head .btn { visibility: hidden; }
   .sparks { grid-template-columns: 1fr; }
 }
+
+/* ---------- 2D-фолбэк ---------- */
+.fallback2d { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 110px 0 200px; }
+.fallback2d svg { height: 100%; max-height: 640px; }
+.fb-flicker { animation: fb-flicker 1.3s infinite steps(1); }
+@keyframes fb-flicker { 0%, 100% { opacity: 1; } 20% { opacity: 0.4; } 23% { opacity: 0.05; } 26% { opacity: 0.9; } 60% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .fb-flicker { animation: none; opacity: 0.4; } }

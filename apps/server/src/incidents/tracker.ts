@@ -5,6 +5,10 @@ import { log } from "../log";
 import type { IncidentStore } from "./store";
 
 const MODE_TEXT = { slow: "замедлен", flaky: "сбоит", down: "уронен" } as const;
+/** Женский род: «База данных уронена», «Очередь замедлена». */
+const FEMININE = new Set<ServiceId>(["db", "queue"]);
+const modeText = (service: ServiceId, mode: keyof typeof MODE_TEXT) =>
+  mode === "flaky" || !FEMININE.has(service) ? MODE_TEXT[mode] : `${MODE_TEXT[mode]}а`;
 
 /**
  * Превращает события шины (хаос, статусы, breaker, healer) в инциденты с таймлайном.
@@ -54,7 +58,7 @@ export class IncidentTracker {
           cause: `chaos:${m.data.mode}`,
           startedAt: now,
           worstStatus: m.data.mode === "down" ? "DOWN" : "DEGRADED",
-          timeline: [{ at: now, text: `${SERVICE_META[service].name} ${MODE_TEXT[m.data.mode]} (хаос)` }],
+          timeline: [{ at: now, text: `${SERVICE_META[service].name} ${modeText(service, m.data.mode)} (хаос)` }],
         };
         this.open.set(service, inc);
         void this.persist(inc);
