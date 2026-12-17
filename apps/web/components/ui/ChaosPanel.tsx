@@ -6,13 +6,14 @@ import { useNow } from "@/lib/hooks";
 import { useApp } from "@/lib/store";
 import { NAMES } from "@/lib/texts";
 import { statusClass, statusLabel } from "./ServiceCard";
+import { Sparkle } from "./Sparkle";
 
 interface Props {
   selected: ServiceId | null;
   onSelect: (id: ServiceId | null) => void;
 }
 
-/** Нижняя приборная панель: 4 колонки с кнопками «Замедлить», «Сбоить», «Уронить». */
+/** Нижняя полоса в духе постера: 4 колонки без рамок с кнопками «Замедлить», «Сбоить», «Уронить». */
 export function ChaosPanel({ selected, onSelect }: Props) {
   const snap = useApp((s) => s.snapshot);
   const conn = useApp((s) => s.conn);
@@ -61,28 +62,24 @@ export function ChaosPanel({ selected, onSelect }: Props) {
               style={{ ["--accent" as string]: NAMES[id].color }}
               onClick={() => onSelect(id)}
             >
-              <div className="chaos-card__head">
+              <div className="chaos-card__top">
                 <span className="chaos-card__idx">{String(SERVICE_IDS.indexOf(id) + 1).padStart(2, "0")}</span>
-                <span className="chaos-card__name">{NAMES[id].name}</span>
                 <span className={`chaos-card__status ${statusClass(svc)}`}>
-                  <span className="led led--status" aria-hidden />
+                  <Sparkle size={10} />
                   {statusLabel(svc)}
                 </span>
               </div>
+              <div className="chaos-card__name">{NAMES[id].name}</div>
               <div className="chaos-card__metrics">
-                <span>
-                  p95 <b>{svc?.metrics.p95 != null ? `${svc.metrics.p95} мс` : "—"}</b>
-                </span>
-                <span>
-                  ok <b>{svc ? `${Math.round(svc.metrics.successRate * 100)}%` : "—"}</b>
-                </span>
+                p95 {svc?.metrics.p95 != null ? `${svc.metrics.p95} мс` : "—"} · ok{" "}
+                {svc ? `${Math.round(svc.metrics.successRate * 100)}%` : "—"}
               </div>
-              <div className="chaos-card__buttons" role="group" aria-label={`Сломать: ${NAMES[id].name}`}>
+              <div className="chaos-card__actions" role="group" aria-label={`Сломать: ${NAMES[id].name}`}>
                 {CHAOS_MODES.map((mode) => (
                   <button
                     key={mode}
                     type="button"
-                    className={`btn btn--${mode}`}
+                    className={`chaos-act chaos-act--${mode}`}
                     disabled={reason !== null}
                     title={reason ?? undefined}
                     aria-describedby={reason ? hintId : undefined}
@@ -105,7 +102,7 @@ export function ChaosPanel({ selected, onSelect }: Props) {
       {broken.length > 1 && (
         <button
           type="button"
-          className="btn btn--heal"
+          className="chaos-act chaos-act--heal"
           disabled={healReason !== null}
           title={healReason ?? undefined}
           onClick={() => void healAll()}

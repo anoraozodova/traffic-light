@@ -50,7 +50,7 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
     const pitch = THREE.MathUtils.degToRad(6) * look.current.y + (reducedMotion ? 0 : Math.sin(t * 0.17) * 0.015);
 
     // Центр чуть ниже светофора: он поднимается над нижней панелью хаоса.
-    target.set(shift.current, mobile ? -0.45 : -0.75, 0);
+    target.set(shift.current, mobile ? -1.0 : -0.75, 0);
     camera.position.set(
       target.x + Math.sin(yaw) * d,
       target.y + Math.sin(pitch) * d,
