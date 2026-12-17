@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import type { IncidentsResponse, WsMessage } from "@status-light/shared";
 import { API_URL, WS_URL } from "./config";
+import { DEMO, startDemo } from "./demo";
 import { packets, store } from "./store";
 import { CHAOS_VERB, NAMES } from "./texts";
 
@@ -69,6 +70,10 @@ function handle(m: WsMessage) {
 /** Подключение к WebSocket с экспоненциальной задержкой 1, 2, 4… до 15 с. */
 export function useRealtime(): void {
   useEffect(() => {
+    if (DEMO) {
+      store.set({ conn: "open", everConnected: true, logs: [] });
+      return startDemo(handle);
+    }
     let ws: WebSocket | null = null;
     let attempt = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;

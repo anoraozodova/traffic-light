@@ -1,4 +1,4 @@
-import { SERVICE_META, type ChaosMode, type ServiceId } from "@status-light/shared";
+import type { ChaosMode, ServiceId } from "@status-light/shared";
 import { publish } from "../events";
 import { log } from "../log";
 import type { Services } from "../services";
@@ -6,27 +6,8 @@ import { serviceList } from "../services";
 import { randInt } from "../util";
 import { RateLimiter } from "./rateLimit";
 
-export const MAX_BROKEN = 2;
-export const CHAOS_COOLDOWN_MS = 10_000;
-
-export type ChaosResult = { ok: true } | { ok: false; status: 409 | 429; error: string; retryAfterMs?: number };
-
-/** Чистая проверка: можно ли сломать сервис. */
-export function checkChaos(broken: readonly ServiceId[], service: ServiceId, maxBroken = MAX_BROKEN): ChaosResult {
-  if (broken.includes(service)) {
-    return { ok: false, status: 409, error: `${SERVICE_META[service].name} уже сломан(а) — подожди восстановления` };
-  }
-  if (broken.length >= maxBroken) {
-    return { ok: false, status: 409, error: "Сначала дай системе восстановиться: сломано уже 2 сервиса" };
-  }
-  return { ok: true };
-}
-
-/** Чистая проверка: можно ли нажать «Починить всё». */
-export function checkHeal(broken: readonly ServiceId[]): ChaosResult {
-  if (broken.length < 2) return { ok: false, status: 409, error: "«Починить всё» доступно, когда сломано больше одного сервиса" };
-  return { ok: true };
-}
+export { MAX_BROKEN, CHAOS_COOLDOWN_MS, checkChaos, checkHeal, type ChaosResult } from "@status-light/shared";
+import { MAX_BROKEN, CHAOS_COOLDOWN_MS, checkChaos, checkHeal, type ChaosResult } from "@status-light/shared";
 
 const VERBS: Record<ChaosMode, string> = { slow: "замедлил", flaky: "заставил сбоить", down: "уронил" };
 

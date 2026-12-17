@@ -1,8 +1,20 @@
 import type { ApiError, ChaosMode, ServiceId } from "@status-light/shared";
 import { API_URL } from "./config";
 import { store } from "./store";
+import { DEMO, demoChaos, demoHeal } from "./demo";
+
+type ChaosBody = { service: ServiceId; mode: ChaosMode };
 
 async function post(path: string, body?: unknown): Promise<void> {
+  if (DEMO) {
+    const r = path === "/api/heal" ? demoHeal() : demoChaos((body as ChaosBody).service, (body as ChaosBody).mode);
+    if (r.ok) store.set({ cooldownUntil: Date.now() + (store.get().snapshot?.limits.chaosCooldownMs ?? 10_000) });
+    else {
+      if (r.status === 429 && r.retryAfterMs) store.set({ cooldownUntil: Date.now() + r.retryAfterMs });
+      store.toast(r.error, "warn");
+    }
+    return;
+  }
   try {
     const r = await fetch(`${API_URL}${path}`, {
       method: "POST",

@@ -6,7 +6,8 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:demo": "NEXT_PUBLIC_DEMO=1 next build && node scripts/fix-demo-paths.mjs"
   },
   "dependencies": {
     "@fontsource/manrope": "^5.1.0",

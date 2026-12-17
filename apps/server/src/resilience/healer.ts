@@ -4,24 +4,8 @@ import { log } from "../log";
 import type { Monitor } from "../monitor/prober";
 import type { Services } from "../services";
 
-export const DOWN_BEFORE_RESTART_MS = 15_000;
-export const BOOT_MS = 3000;
-
-/** Чистое правило: пора ли перезапускать сервис. */
-export function shouldRestart(opts: {
-  status: string;
-  downForMs: number;
-  booting: boolean;
-  sinceLastRestartMs: number;
-}): boolean {
-  return (
-    opts.status === "DOWN" &&
-    opts.downForMs > DOWN_BEFORE_RESTART_MS &&
-    !opts.booting &&
-    // После перезапуска даём монитору время увидеть 3 здоровые проверки.
-    opts.sinceLastRestartMs > DOWN_BEFORE_RESTART_MS
-  );
-}
+export { DOWN_BEFORE_RESTART_MS, BOOT_MS, shouldRestart } from "@status-light/shared";
+import { BOOT_MS, shouldRestart } from "@status-light/shared";
 
 /** Автовосстановление: сервис в DOWN дольше 15 с перезапускается (загрузка 3 с). */
 export class Healer {
