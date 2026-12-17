@@ -113,6 +113,7 @@ export class IncidentTracker {
   }
 
   private note(inc: Incident, text: string, at = new Date().toISOString()): void {
+    if (inc.timeline[inc.timeline.length - 1]?.text === text) return; // без повторов подряд
     inc.timeline.push({ at, text });
   }
 

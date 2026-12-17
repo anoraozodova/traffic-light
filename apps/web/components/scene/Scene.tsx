@@ -17,7 +17,9 @@ export interface SceneProps extends TrafficLightProps {
 
 const FOV = 34;
 /** Сколько сцены должно помещаться в кадр (ед.). */
-const FIT = { w: 5.6, h: 8.6 };
+const FIT = { w: 6.0, h: 9.8 };
+/** На телефоне сверху шапка, снизу панель — светофору остаётся середина экрана. */
+const FIT_MOBILE = { w: 5.4, h: 12.2 };
 
 function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMotion: boolean; mobile: boolean }) {
   const { camera, size, pointer } = useThree();
@@ -30,7 +32,8 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
     const aspect = size.width / size.height;
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     const usableAspect = hood && !mobile ? aspect * 0.55 : aspect;
-    const dist = Math.max(FIT.h / 2 / tan, FIT.w / 2 / (tan * usableAspect));
+    const fit = mobile ? FIT_MOBILE : FIT;
+    const dist = Math.max(fit.h / 2 / tan, fit.w / 2 / (tan * usableAspect));
     const halfW = dist * tan * aspect;
 
     // В «Под капотом» светофор уезжает в левую часть кадра.
@@ -43,7 +46,8 @@ function CameraRig({ hood, reducedMotion, mobile }: { hood: boolean; reducedMoti
     const yaw = THREE.MathUtils.degToRad(6) * look.current.x + (reducedMotion ? 0 : Math.sin(t * 0.21) * 0.03);
     const pitch = THREE.MathUtils.degToRad(6) * look.current.y + (reducedMotion ? 0 : Math.sin(t * 0.17) * 0.015);
 
-    target.set(shift.current, -0.35, 0);
+    // Центр чуть ниже светофора: он поднимается над нижней панелью хаоса.
+    target.set(shift.current, mobile ? -0.45 : -0.75, 0);
     camera.position.set(
       target.x + Math.sin(yaw) * dist,
       target.y + Math.sin(pitch) * dist,
