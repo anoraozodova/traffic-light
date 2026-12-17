@@ -21,6 +21,7 @@ interface Track {
 export class Monitor {
   private tracks: Record<ServiceId, Track>;
   private timer: NodeJS.Timeout | null = null;
+  onProbed: (id: ServiceId) => void = () => {};
 
   constructor(private services: Services) {
     const now = Date.now();
@@ -80,6 +81,7 @@ export class Monitor {
       log(d.status === "UP" ? "info" : d.status === "DOWN" ? "error" : "warn", `monitor: ${id} ${from} → ${d.status} (${d.reason})`);
       publish("status", { service: id, from, to: d.status, reason: d.reason });
     }
+    this.onProbed(id);
     return { service: id, ok: r.ok, latencyMs: r.latencyMs, error: r.error };
   }
 }
