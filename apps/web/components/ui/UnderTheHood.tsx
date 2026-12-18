@@ -4,6 +4,7 @@ import { useReducedMotion } from "@/lib/hooks";
 import { useApp } from "@/lib/store";
 import { Diagram } from "./Diagram";
 import { Logs } from "./Logs";
+import { Sparkle } from "./Sparkle";
 import { Sparklines } from "./Sparklines";
 
 const HOW = [
@@ -34,14 +35,14 @@ export function UnderTheHood({ open, onClose }: { open: boolean; onClose: () => 
         <h2 ref={heading} tabIndex={-1}>
           Под капотом
         </h2>
-        <button type="button" className="btn" onClick={onClose} aria-label="Закрыть панель «Под капотом»">
+        <button type="button" className="link-btn" onClick={onClose} aria-label="Закрыть панель «Под капотом»">
           Закрыть
         </button>
       </div>
       {open && (
         <>
           <section>
-            <h3>Живая схема</h3>
+            <h3><Sparkle size={9} />Живая схема</h3>
             <Diagram snap={snap} reducedMotion={reducedMotion} />
             <ul className="legend">
               <li><span className="lg lg--ok" /> успешный запрос</li>
@@ -51,15 +52,15 @@ export function UnderTheHood({ open, onClose }: { open: boolean; onClose: () => 
             </ul>
           </section>
           <section>
-            <h3>Задержка за минуту</h3>
+            <h3><Sparkle size={9} />Задержка за минуту</h3>
             <Sparklines snap={snap} />
           </section>
           <section>
-            <h3>Логи</h3>
+            <h3><Sparkle size={9} />Логи</h3>
             <Logs />
           </section>
           <section>
-            <h3>Как это работает</h3>
+            <h3><Sparkle size={9} />Как это работает</h3>
             <ol className="how">
               {HOW.map(([t, d]) => (
                 <li key={t}>

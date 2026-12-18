@@ -1,6 +1,7 @@
 "use client";
 import type { ServiceId, ServiceState } from "@status-light/shared";
 import { NAMES, STATUS_TEXT } from "@/lib/texts";
+import { Sparkle } from "./Sparkle";
 
 export function statusLabel(s: ServiceState | undefined): string {
   if (!s) return "нет данных";
@@ -14,28 +15,21 @@ export function statusClass(s: ServiceState | undefined): string {
   return `st-${s.status.toLowerCase()}`;
 }
 
-/** Всплывающая карточка сервиса при наведении на лампу. */
+/** Всплывающая подпись у лампы при наведении — в стиле постера, без рамки. */
 export function ServiceCard({ id, state }: { id: ServiceId; state: ServiceState | undefined }) {
   const m = state?.metrics;
   return (
-    <div className="hover-card">
-      <div className="hover-card__head">
-        <span className="led" style={{ ["--c" as string]: NAMES[id].color }} aria-hidden />
-        <strong>{NAMES[id].name}</strong>
-        <span className={`chip ${statusClass(state)}`}>{statusLabel(state)}</span>
+    <div className="hover-card" style={{ ["--accent" as string]: NAMES[id].color }}>
+      <span className={`hover-card__status ${statusClass(state)}`}>
+        <Sparkle size={9} />
+        {statusLabel(state)}
+      </span>
+      <div className="hover-card__name">{NAMES[id].name}</div>
+      <div className="hover-card__metrics">
+        p95 {m?.p95 != null ? `${m.p95} мс` : "—"} · ok {m ? `${Math.round(m.successRate * 100)}%` : "—"}
       </div>
-      <dl>
-        <div>
-          <dt>p95</dt>
-          <dd>{m?.p95 != null ? `${m.p95} мс` : "—"}</dd>
-        </div>
-        <div>
-          <dt>успешных</dt>
-          <dd>{m ? `${Math.round(m.successRate * 100)}%` : "—"}</dd>
-        </div>
-      </dl>
       {state && state.reason !== "ok" && <p className="hover-card__reason">{state.reason}</p>}
-      <p className="hover-card__hint">Нажми, чтобы сломать</p>
+      <p className="hover-card__hint">нажми, чтобы сломать</p>
     </div>
   );
 }

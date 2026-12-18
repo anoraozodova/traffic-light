@@ -1,6 +1,7 @@
 "use client";
 import { SERVICE_IDS, type StateSnapshot } from "@status-light/shared";
 import { NAMES } from "@/lib/texts";
+import { Sparkle } from "./Sparkle";
 
 const W = 150;
 const H = 34;
@@ -21,7 +22,9 @@ export function Sparklines({ snap }: { snap: StateSnapshot | null }) {
         return (
           <div key={id} className="spark">
             <div className="spark__name">
-              <span className="led" style={{ ["--c" as string]: NAMES[id].color }} aria-hidden />
+              <span style={{ color: NAMES[id].color, display: "inline-flex" }}>
+                <Sparkle size={10} />
+              </span>
               {NAMES[id].name}
             </div>
             <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>

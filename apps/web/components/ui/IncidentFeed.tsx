@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Incident } from "@status-light/shared";
 import { useApp } from "@/lib/store";
 import { CAUSE_TEXT, fmtMs, fmtTime, NAMES } from "@/lib/texts";
+import { Sparkle } from "./Sparkle";
 
 function IncidentCard({ inc }: { inc: Incident }) {
   const open = !inc.resolvedAt;
@@ -10,9 +11,11 @@ function IncidentCard({ inc }: { inc: Incident }) {
   return (
     <li className={`incident ${open ? "is-open" : ""}`}>
       <div className="incident__head">
-        <span className="led" style={{ ["--c" as string]: NAMES[inc.service].color }} aria-hidden />
+        <span className={`incident__mark st-${inc.worstStatus.toLowerCase()}`}>
+          <Sparkle size={10} />
+        </span>
         <strong>{NAMES[inc.service].name}</strong>
-        <span className={`chip st-${inc.worstStatus.toLowerCase()}`}>{inc.worstStatus}</span>
+        <span className={`incident__status st-${inc.worstStatus.toLowerCase()}`}>{inc.worstStatus}</span>
         <span className="incident__state">{open ? "идёт" : `за ${fmtMs(dur)}`}</span>
       </div>
       <div className="incident__cause">{CAUSE_TEXT[inc.cause]}</div>

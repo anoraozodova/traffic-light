@@ -1,5 +1,6 @@
 "use client";
 import { useApp } from "@/lib/store";
+import { Sparkle } from "./Sparkle";
 
 export function Header({ hood, onHood }: { hood: boolean; onHood: () => void }) {
   const online = useApp((s) => s.snapshot?.online ?? 0);
@@ -15,10 +16,10 @@ export function Header({ hood, onHood }: { hood: boolean; onHood: () => void }) 
       </header>
       <div className="topbar">
         <span className={`online ${conn === "open" ? "" : "is-off"}`}>
-          <span className="dot" aria-hidden />
+          <Sparkle size={9} />
           {conn === "open" ? `онлайн: ${online}` : "нет связи"}
         </span>
-        <button type="button" className="btn btn--hood" aria-pressed={hood} onClick={onHood}>
+        <button type="button" className="link-btn" aria-pressed={hood} onClick={onHood}>
           {hood ? "Закрыть" : "Под капотом"}
         </button>
       </div>
