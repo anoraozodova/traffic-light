@@ -4,7 +4,7 @@ import { useReducedMotion } from "@/lib/hooks";
 import { useApp } from "@/lib/store";
 import { Diagram } from "./Diagram";
 import { Logs } from "./Logs";
-import { Sparkle } from "./Sparkle";
+import { WinTitle } from "./Win";
 import { Sparklines } from "./Sparklines";
 
 const HOW = [
@@ -30,47 +30,47 @@ export function UnderTheHood({ open, onClose }: { open: boolean; onClose: () => 
   }, [open, onClose]);
 
   return (
-    <aside className={`hood ${open ? "is-open" : ""}`} aria-label="Под капотом" aria-hidden={!open} inert={!open}>
-      <div className="hood__head">
-        <h2 ref={heading} tabIndex={-1}>
-          Под капотом
-        </h2>
-        <button type="button" className="link-btn" onClick={onClose} aria-label="Закрыть панель «Под капотом»">
-          Закрыть
-        </button>
+    <aside className={`hood win ${open ? "is-open" : ""}`} aria-label="Под капотом" aria-hidden={!open} inert={!open}>
+      <WinTitle onClose={onClose} closeLabel="Закрыть панель «Под капотом»">Status Light — сведения о системе</WinTitle>
+      <div className="hood__scroll">
+        <div className="hood__head">
+          <h2 ref={heading} tabIndex={-1}>
+            Под капотом
+          </h2>
+        </div>
+        {open && (
+          <>
+            <section>
+              <h3>Живая схема</h3>
+              <Diagram snap={snap} reducedMotion={reducedMotion} />
+              <ul className="legend">
+                <li><span className="lg lg--ok" /> успешный запрос</li>
+                <li><span className="lg lg--fail" /> ошибка</li>
+                <li><span className="lg lg--fb" /> через кэш</li>
+                <li><span className="lg lg--probe" /> проверка монитора</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Задержка за минуту</h3>
+              <Sparklines snap={snap} />
+            </section>
+            <section>
+              <h3>Логи</h3>
+              <Logs />
+            </section>
+            <section>
+              <h3>Как это работает</h3>
+              <ol className="how">
+                {HOW.map(([t, d]) => (
+                  <li key={t}>
+                    <strong>{t}.</strong> {d}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </>
+        )}
       </div>
-      {open && (
-        <>
-          <section>
-            <h3><Sparkle size={9} />Живая схема</h3>
-            <Diagram snap={snap} reducedMotion={reducedMotion} />
-            <ul className="legend">
-              <li><span className="lg lg--ok" /> успешный запрос</li>
-              <li><span className="lg lg--fail" /> ошибка</li>
-              <li><span className="lg lg--fb" /> через кэш</li>
-              <li><span className="lg lg--probe" /> проверка монитора</li>
-            </ul>
-          </section>
-          <section>
-            <h3><Sparkle size={9} />Задержка за минуту</h3>
-            <Sparklines snap={snap} />
-          </section>
-          <section>
-            <h3><Sparkle size={9} />Логи</h3>
-            <Logs />
-          </section>
-          <section>
-            <h3><Sparkle size={9} />Как это работает</h3>
-            <ol className="how">
-              {HOW.map(([t, d]) => (
-                <li key={t}>
-                  <strong>{t}.</strong> {d}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </>
-      )}
     </aside>
   );
 }

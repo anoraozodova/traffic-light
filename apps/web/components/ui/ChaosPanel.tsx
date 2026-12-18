@@ -6,14 +6,14 @@ import { useNow } from "@/lib/hooks";
 import { useApp } from "@/lib/store";
 import { NAMES } from "@/lib/texts";
 import { statusClass, statusLabel } from "./ServiceCard";
-import { Sparkle } from "./Sparkle";
+import { Bulb, WinTitle } from "./Win";
 
 interface Props {
   selected: ServiceId | null;
   onSelect: (id: ServiceId | null) => void;
 }
 
-/** Нижняя полоса в духе постера: 4 колонки без рамок с кнопками «Замедлить», «Сбоить», «Уронить». */
+/** Окно «Панель хаоса»: 4 группы с кнопками «Замедлить», «Сбоить», «Уронить». */
 export function ChaosPanel({ selected, onSelect }: Props) {
   const snap = useApp((s) => s.snapshot);
   const conn = useApp((s) => s.conn);
@@ -46,7 +46,8 @@ export function ChaosPanel({ selected, onSelect }: Props) {
   const healReason = conn !== "open" ? "Нет связи" : cooldown > 0 ? `Через ${Math.ceil(cooldown / 1000)} с` : null;
 
   return (
-    <section className="chaos" aria-label="Панель хаоса">
+    <section className="chaos win" aria-label="Панель хаоса">
+      <WinTitle>Панель хаоса — сломай любой сервис</WinTitle>
       <div className="chaos__cards">
         {SERVICE_IDS.map((id) => {
           const svc = snap?.services[id];
@@ -65,7 +66,7 @@ export function ChaosPanel({ selected, onSelect }: Props) {
               <div className="chaos-card__top">
                 <span className="chaos-card__idx">{String(SERVICE_IDS.indexOf(id) + 1).padStart(2, "0")}</span>
                 <span className={`chaos-card__status ${statusClass(svc)}`}>
-                  <Sparkle size={10} />
+                  <Bulb />
                   {statusLabel(svc)}
                 </span>
               </div>
@@ -79,7 +80,7 @@ export function ChaosPanel({ selected, onSelect }: Props) {
                   <button
                     key={mode}
                     type="button"
-                    className={`chaos-act chaos-act--${mode}`}
+                    className={`xp-btn chaos-act chaos-act--${mode}`}
                     disabled={reason !== null}
                     title={reason ?? undefined}
                     aria-describedby={reason ? hintId : undefined}
@@ -99,17 +100,23 @@ export function ChaosPanel({ selected, onSelect }: Props) {
           );
         })}
       </div>
-      {broken.length > 1 && (
-        <button
-          type="button"
-          className="chaos-act chaos-act--heal"
-          disabled={healReason !== null}
-          title={healReason ?? undefined}
-          onClick={() => void healAll()}
-        >
-          Починить всё{healReason ? ` · ${healReason}` : ""}
-        </button>
-      )}
+      <div className="win__status">
+        <span>
+          Сломано: {broken.length} из {maxBroken}
+        </span>
+        <span>{conn === "open" ? "Подключено" : "Нет связи"}</span>
+        {broken.length > 1 && (
+          <button
+            type="button"
+            className="xp-btn chaos-act--heal"
+            disabled={healReason !== null}
+            title={healReason ?? undefined}
+            onClick={() => void healAll()}
+          >
+            Починить всё{healReason ? ` · ${healReason}` : ""}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

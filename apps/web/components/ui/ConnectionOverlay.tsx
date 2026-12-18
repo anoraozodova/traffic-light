@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/store";
+import { WinTitle } from "./Win";
 
 /** «Будим сервер…» при первом долгом подключении и плашка «нет связи» после обрыва. */
 export function ConnectionOverlay() {
@@ -19,14 +20,24 @@ export function ConnectionOverlay() {
     if (!slow) return null;
     return (
       <div className="waking" role="status" aria-live="polite">
-        <div className="waking__light" aria-hidden>
-          <span />
-          <span />
-          <span />
-          <span />
+        <div className="waking__dlg win">
+          <WinTitle>Status Light</WinTitle>
+          <div className="waking__body">
+            <div className="waking__light" aria-hidden>
+              <span />
+              <span />
+              <span />
+              <span />
+            </div>
+            <div>
+              <p className="waking__title">Будим сервер…</p>
+              <p className="waking__text">Бесплатный хостинг засыпает без посетителей. Первое пробуждение — до минуты.</p>
+              <div className="waking__bar" aria-hidden>
+                <span />
+              </div>
+            </div>
+          </div>
         </div>
-        <p className="waking__title">Будим сервер…</p>
-        <p className="waking__text">Бесплатный хостинг засыпает без посетителей. Первое пробуждение — до минуты.</p>
       </div>
     );
   }

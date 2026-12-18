@@ -14,11 +14,15 @@
   --boot: #3d55d6;
   --focus: #3d55d6;
   --radius: 3px;
-  /* Заголовок постера: Tkachenko Sketch 4F, если шрифт подключён; иначе похожий рукописный Amatic SC. */
-  --font-sketch: "Tkachenko Sketch 4F", "Amatic SC", sans-serif;
-  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-text: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Шрифты эпохи Windows XP: только системные, ничего не скачиваем. */
+  --font-ui: Tahoma, Verdana, "Segoe UI", "DejaVu Sans", Geneva, sans-serif;
+  --font-head: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+  --font-art: "Arial Black", "Arial Bold", Gadget, "DejaVu Sans", sans-serif;
+  --font-mono: "Lucida Console", "Courier New", "DejaVu Sans Mono", monospace;
+  --xp-face: #ece9d8;
+  --xp-blue: #0054e3;
+  --xp-border: #0831d9;
+  --xp-link: #0000ee;
 }
 
 * { box-sizing: border-box; }
@@ -26,10 +30,9 @@ html, body { margin: 0; height: 100%; }
 body {
   background: #dfe3e8;
   color: var(--ink);
-  font-family: var(--font-text);
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-ui);
+  font-size: 12px;
   overflow: hidden;
 }
 button { font: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }

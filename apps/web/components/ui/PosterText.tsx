@@ -1,8 +1,6 @@
-import { Sparkle } from "./Sparkle";
-
 /**
- * Постерная типографика: огромное слово позади светофора (холст 3D-сцены прозрачный
- * и лежит поверх него), мелкие подписи и звёздочки-блики.
+ * Оформление вокруг светофора в духе сайтов 2000-х: заголовок как WordArt позади светофора
+ * (холст 3D-сцены прозрачный и лежит поверх него), подпись и кнопки-значки 88×31.
  */
 export function PosterText() {
   return (
@@ -10,8 +8,6 @@ export function PosterText() {
       <div className="poster__headline" aria-hidden>
         Светофор
       </div>
-      <Sparkle className="poster__star poster__star--a" size={34} />
-      <Sparkle className="poster__star poster__star--b" size={22} />
       <p className="poster__caption">
         Свет не гаснет —
         <br />
@@ -21,9 +17,14 @@ export function PosterText() {
         Каждая лампа — живой сервис. Сломай любой и посмотри, как система заметит сбой и починит себя сама.
       </p>
       <p className="poster__foot" aria-hidden>
-        API · база · очередь · кэш
-        <span>
-          <Sparkle size={10} /> найди свой сбой
+        <span className="badge88 badge88--a">
+          <b>SRE</b>демо
+        </span>
+        <span className="badge88 badge88--b">
+          <b>4</b>сервиса
+        </span>
+        <span className="badge88 badge88--c">
+          <b>24/7</b>онлайн
         </span>
       </p>
     </div>

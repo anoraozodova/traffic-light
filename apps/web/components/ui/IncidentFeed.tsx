@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Incident } from "@status-light/shared";
 import { useApp } from "@/lib/store";
 import { CAUSE_TEXT, fmtMs, fmtTime, NAMES } from "@/lib/texts";
-import { Sparkle } from "./Sparkle";
+import { Bulb, WinTitle } from "./Win";
 
 function IncidentCard({ inc }: { inc: Incident }) {
   const open = !inc.resolvedAt;
@@ -12,7 +12,7 @@ function IncidentCard({ inc }: { inc: Incident }) {
     <li className={`incident ${open ? "is-open" : ""}`}>
       <div className="incident__head">
         <span className={`incident__mark st-${inc.worstStatus.toLowerCase()}`}>
-          <Sparkle size={10} />
+          <Bulb />
         </span>
         <strong>{NAMES[inc.service].name}</strong>
         <span className={`incident__status st-${inc.worstStatus.toLowerCase()}`}>{inc.worstStatus}</span>
@@ -40,11 +40,12 @@ export function IncidentFeed() {
   const active = incidents.filter((i) => !i.resolvedAt).length;
 
   return (
-    <aside className={`feed ${expanded ? "is-expanded" : ""}`} aria-label="Инциденты">
+    <aside className={`feed win ${expanded ? "is-expanded" : ""}`} aria-label="Инциденты">
+      <WinTitle>Инциденты{active ? ` (${active})` : ""}</WinTitle>
       <button type="button" className="feed__toggle" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
         Инциденты{active ? ` · ${active} активн.` : ""}
       </button>
-      <div className="feed__body">
+      <div className="feed__body win__body">
         <div className="feed__metrics">
           <div className="metric">
             <span className="metric__label" title="Среднее время от сбоя до обнаружения">
